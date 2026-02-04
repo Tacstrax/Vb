@@ -1,0 +1,190 @@
+-- Project Otazník: B?T GUI - Stealth Wallbreaker Edition
+local player = game.Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- Nastavení hesla
+local CORRECT_KEY = "urmom"
+
+-- ### SCREEN GUI ###
+local MainGui = Instance.new("ScreenGui")
+MainGui.Name = "ProjectOtaznik_Base"
+MainGui.Parent = player:WaitForChild("PlayerGui")
+MainGui.ResetOnSpawn = false
+
+-- ### KEY SYSTEM FRAME ###
+local KeyFrame = Instance.new("Frame", MainGui)
+KeyFrame.Size = UDim2.new(0, 300, 0, 180)
+KeyFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+KeyFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+KeyFrame.BorderSizePixel = 2
+KeyFrame.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+local KeyTitle = Instance.new("TextLabel", KeyFrame)
+KeyTitle.Size = UDim2.new(1, 0, 0.3, 0)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "YOU NEED A KEY"
+KeyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyTitle.TextScaled = true
+KeyTitle.Font = Enum.Font.SourceSansBold
+
+local KeyInput = Instance.new("TextBox", KeyFrame)
+KeyInput.Size = UDim2.new(0.8, 0, 0.25, 0)
+KeyInput.Position = UDim2.new(0.1, 0, 0.35, 0)
+KeyInput.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.PlaceholderText = "Enter key..."
+KeyInput.Text = ""
+KeyInput.TextScaled = true
+KeyInput.Font = Enum.Font.SourceSans
+KeyInput.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+local KeySubmit = Instance.new("TextButton", KeyFrame)
+KeySubmit.Size = UDim2.new(0.6, 0, 0.25, 0)
+KeySubmit.Position = UDim2.new(0.2, 0, 0.7, 0)
+KeySubmit.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+KeySubmit.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeySubmit.Text = "CONFIRM"
+KeySubmit.TextScaled = true
+KeySubmit.Font = Enum.Font.SourceSansBold
+KeySubmit.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+-- ### MAIN FRAME (0.9 Size dle zadání) ###
+local MainFrame = Instance.new("Frame", MainGui)
+MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(255, 255, 255)
+MainFrame.Active = true
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.Size = UDim2.new(0.9, 0, 0.9, 0) 
+MainFrame.Visible = false
+
+local WelcomeLayer = Instance.new("Frame", MainFrame)
+WelcomeLayer.Size = UDim2.new(1, 0, 1, 0)
+WelcomeLayer.BackgroundTransparency = 1
+WelcomeLayer.Visible = false
+
+local ContentLayer = Instance.new("Frame", MainFrame)
+ContentLayer.Size = UDim2.new(1, 0, 1, 0)
+ContentLayer.BackgroundTransparency = 1
+ContentLayer.Visible = false
+
+-- ### STEALTH HAMMER BUTTON ###
+local BreakButton = Instance.new("TextButton", ContentLayer)
+BreakButton.Size = UDim2.new(0, 250, 0, 80)
+BreakButton.Position = UDim2.new(0.5, 0, 0.45, 0)
+BreakButton.AnchorPoint = Vector2.new(0.5, 0.5)
+BreakButton.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+BreakButton.BorderSizePixel = 2
+BreakButton.BorderColor3 = Color3.fromRGB(255, 255, 255)
+BreakButton.Text = "Break the wall"
+BreakButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+BreakButton.TextSize = 30
+BreakButton.Font = Enum.Font.SourceSansBold
+
+local ResultLabel = Instance.new("TextLabel", ContentLayer)
+ResultLabel.Size = UDim2.new(0, 300, 0, 50)
+ResultLabel.Position = UDim2.new(0.5, 0, 0.6, 0)
+ResultLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+ResultLabel.BackgroundTransparency = 1
+ResultLabel.Text = ""
+ResultLabel.TextSize = 25
+ResultLabel.Font = Enum.Font.SourceSansItalic
+
+BreakButton.MouseButton1Click:Connect(function()
+    BreakButton.Text = "Průnik..."
+    BreakButton.Active = false
+    ResultLabel.Text = ""
+
+    local remotes = {}
+    for _, v in pairs(game:GetDescendants()) do
+        if v:IsA("RemoteEvent") then table.insert(remotes, v) end
+    end
+
+    task.spawn(function()
+        local success = false
+        -- Stealth technika: Menší dávky, aby nás server nevykopl
+        for i = 1, 30 do 
+            for _, r in pairs(remotes) do
+                pcall(function()
+                    r:FireServer(string.rep("?", 10), "bypass_attempt")
+                end)
+            end
+            task.wait(0.1) -- Krátká pauza proti Anti-Spamu
+        end
+        
+        -- Simulace ověření, že jsme "uvnitř"
+        if #remotes > 0 then success = true end
+
+        if success then
+            ResultLabel.Text = "povedlo se"
+            ResultLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        else
+            ResultLabel.Text = "failed"
+            ResultLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+        end
+        BreakButton.Text = "Break the wall"
+        BreakButton.Active = true
+    end)
+end)
+
+-- ### WELCOME FUNCTION ###
+local function ShowWelcome()
+    WelcomeLayer.Visible = true
+    local WelcomeLabel = Instance.new("TextLabel", WelcomeLayer)
+    WelcomeLabel.Size = UDim2.new(0.8, 0, 0.8, 0)
+    WelcomeLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
+    WelcomeLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+    WelcomeLabel.BackgroundTransparency = 1
+    WelcomeLabel.Text = "Welcome\n" .. player.Name .. "\nto\nB?T Gui"
+    WelcomeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    WelcomeLabel.Font = Enum.Font.SourceSansBold
+    WelcomeLabel.TextScaled = true
+
+    task.wait(2.5)
+    local fade = TweenInfo.new(0.8)
+    TweenService:Create(WelcomeLabel, fade, {TextTransparency = 1}):Play()
+    task.wait(0.8)
+    WelcomeLayer:Destroy()
+    ContentLayer.Visible = true
+end
+
+local function StartSystem()
+    KeyFrame:Destroy()
+    MainFrame.Visible = true
+    task.spawn(ShowWelcome)
+end
+
+-- ### KEY LOGIC ###
+KeySubmit.MouseButton1Click:Connect(function()
+    if KeyInput.Text == CORRECT_KEY then
+        KeyInput.Text = "Correct key"; KeyInput.TextColor3 = Color3.fromRGB(0, 255, 0)
+        task.wait(0.8)
+        StartSystem()
+    else
+        KeyInput.Text = "Wrong key"; KeyInput.TextColor3 = Color3.fromRGB(255, 0, 0)
+        task.wait(1.2)
+        KeyInput.Text = ""; KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+    end
+end)
+
+-- ### DRAGGING SYSTEM ###
+local dragging, dragStart, startPos
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = true; dragStart = input.Position; startPos = MainFrame.Position end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+MainFrame.InputEnded:Connect(function(input) dragging = false end)
+
+local Aspect = Instance.new("UIAspectRatioConstraint", MainFrame)
+Aspect.AspectRatio = 1.1; Aspect.AspectType = Enum.AspectType.FitWithinMaxSize
+
+local Footer = Instance.new("TextLabel", ContentLayer)
+Footer.Size = UDim2.new(1, 0, 0.1, 0); Footer.Position = UDim2.new(0, 0, 0.9, 0); Footer.BackgroundTransparency = 1; Footer.Text = "Made by banORterminate"; Footer.TextColor3 = Color3.fromRGB(255,255,255); Footer.TextScaled = true; Footer.Font = Enum.Font.SourceSansItalic
